@@ -8,6 +8,7 @@ Instalação: pip install cryptography
 Execução:   python entrega1_cripto.py
 """
 import base64
+import getpass
 import json
 import os
 from pathlib import Path
@@ -21,6 +22,8 @@ RSA_BITS = 3072
 AES_KEY_BITS = 256    
 NONCE_BYTES = 12        
 BASE_DIR = Path(__file__).resolve().parent
+SENHA_ENV = "ENTREGA1_SENHA_CHAVES"
+SENHA_MIN = 12
 KEYS_DIR = BASE_DIR / "keys"
 EVID_DIR = BASE_DIR / "evidencias"
 
@@ -50,17 +53,31 @@ def gerar_chaves():
     return rsa_priv, ed_priv
 
 
+def obter_senha_chaves() -> bytes:
+    senha = os.environ.get(SENHA_ENV) or getpass.getpass("Senha para proteger as chaves privadas: ")
+    if len(senha) < SENHA_MIN:
+        raise SystemExit(f"Senha muito curta: mínimo de {SENHA_MIN} caracteres")
+    return senha.encode()
+
+
+def gravar_privada(caminho: Path, conteudo: bytes):
+    fd = os.open(caminho, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "wb") as arquivo:
+        arquivo.write(conteudo)
+
+
 def salvar_chaves(rsa_priv, ed_priv, senha: bytes):
     """Persiste as chaves privadas CIFRADAS por senha (PEM/PKCS8) e as públicas em claro."""
-    KEYS_DIR.mkdir(exist_ok=True)
+    KEYS_DIR.mkdir(mode=0o700, exist_ok=True)
+    os.chmod(KEYS_DIR, 0o700)
     enc = serialization.BestAvailableEncryption(senha)
     pk8 = serialization.PrivateFormat.PKCS8
     pem = serialization.Encoding.PEM
     pub = serialization.PublicFormat.SubjectPublicKeyInfo
 
-    (KEYS_DIR / "destinatario_rsa_priv.pem").write_bytes(rsa_priv.private_bytes(pem, pk8, enc))
+    gravar_privada(KEYS_DIR / "destinatario_rsa_priv.pem", rsa_priv.private_bytes(pem, pk8, enc))
     (KEYS_DIR / "destinatario_rsa_pub.pem").write_bytes(rsa_priv.public_key().public_bytes(pem, pub))
-    (KEYS_DIR / "remetente_ed25519_priv.pem").write_bytes(ed_priv.private_bytes(pem, pk8, enc))
+    gravar_privada(KEYS_DIR / "remetente_ed25519_priv.pem", ed_priv.private_bytes(pem, pk8, enc))
     (KEYS_DIR / "remetente_ed25519_pub.pem").write_bytes(ed_priv.public_key().public_bytes(pem, pub))
     for f in KEYS_DIR.glob("*_priv.pem"):
         os.chmod(f, 0o600)  
@@ -128,7 +145,7 @@ def main():
 
     # Geração e armazenamento das chaves
     rsa_priv, ed_priv = gerar_chaves()
-    salvar_chaves(rsa_priv, ed_priv, senha=b"senha-de-laboratorio-trocar")
+    salvar_chaves(rsa_priv, ed_priv, senha=obter_senha_chaves())
     print(f"[1] Chaves geradas (RSA-{RSA_BITS} e Ed25519) e salvas em ./{KEYS_DIR.name}/")
 
     mensagem = "Transferir R$ 1.000,00 para a conta 1234-5".encode()
@@ -143,7 +160,8 @@ def main():
     print("\n--- TESTE 1: pacote íntegro ---")
     recebida = receber(pacote, rsa_priv, ed_priv.public_key())
     print(f"Sucesso. Mensagem recuperada: {recebida.decode()}")
-    assert recebida == mensagem
+    if recebida != mensagem:
+        raise RuntimeError("A mensagem recuperada difere da original")
 
     # Teste 2: texto cifrado adulterado
     print("\n--- TESTE 2: 1 bit do texto cifrado adulterado ---")

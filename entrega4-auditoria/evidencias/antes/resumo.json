@@ -1,0 +1,127 @@
+{
+  "bandit": {
+    "executado": true,
+    "alto": 0,
+    "medio": 1,
+    "baixo": 2,
+    "itens": [
+      {
+        "id": "B101",
+        "severidade": "LOW",
+        "arquivo": "entrega1-cripto/entrega1_cripto.py",
+        "linha": 146,
+        "texto": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code."
+      },
+      {
+        "id": "B405",
+        "severidade": "LOW",
+        "arquivo": "entrega3-nmap/varredura.py",
+        "linha": 27,
+        "texto": "Using xml.etree.ElementTree to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.etree.ElementTree with the equivalent defusedxml package, or make sure defusedxml.defuse_stdlib() is called."
+      },
+      {
+        "id": "B314",
+        "severidade": "MEDIUM",
+        "arquivo": "entrega3-nmap/varredura.py",
+        "linha": 198,
+        "texto": "Using xml.etree.ElementTree.parse to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.etree.ElementTree.parse with its defusedxml equivalent function or make sure defusedxml.defuse_stdlib() is called"
+      }
+    ],
+    "aceitos": [
+      {
+        "id": "B404",
+        "severidade": "LOW",
+        "arquivo": "entrega3-nmap/varredura.py",
+        "linha": 25,
+        "texto": "Consider possible security implications associated with the subprocess module.",
+        "motivo": "Uso legítimo do módulo subprocess: a ferramenta precisa executar o Nmap."
+      },
+      {
+        "id": "B603",
+        "severidade": "LOW",
+        "arquivo": "entrega3-nmap/varredura.py",
+        "linha": 160,
+        "texto": "subprocess call - check for execution of untrusted input.",
+        "motivo": "Chamadas sem shell e com argumentos em lista; o alvo é validado contra o escopo e o rótulo é restrito por expressão regular."
+      },
+      {
+        "id": "B603",
+        "severidade": "LOW",
+        "arquivo": "entrega3-nmap/varredura.py",
+        "linha": 193,
+        "texto": "subprocess call - check for execution of untrusted input.",
+        "motivo": "Chamadas sem shell e com argumentos em lista; o alvo é validado contra o escopo e o rótulo é restrito por expressão regular."
+      }
+    ]
+  },
+  "dependencias": {
+    "executado": true,
+    "pisos": [
+      "cryptography==42.0.0",
+      "argon2-cffi==23.1.0"
+    ],
+    "vulnerabilidades_instaladas": 0,
+    "vulnerabilidades_minimas": 15,
+    "avisos_distintos_minimas": 9
+  },
+  "segredos": {
+    "executado": true,
+    "achados": 1,
+    "itens": [
+      {
+        "tipo": "credencial literal",
+        "arquivo": "entrega1-cripto/entrega1_cripto.py",
+        "linha": 131
+      }
+    ],
+    "aceitos": [
+      {
+        "tipo": "credencial literal",
+        "arquivo": "entrega2-hash/entrega2_auth.py",
+        "linha": 233,
+        "motivo": "Senhas fictícias usadas apenas na demonstração, sem valor para nenhum sistema."
+      },
+      {
+        "tipo": "credencial literal",
+        "arquivo": "entrega2-hash/entrega2_auth.py",
+        "linha": 276,
+        "motivo": "Senhas fictícias usadas apenas na demonstração, sem valor para nenhum sistema."
+      },
+      {
+        "tipo": "credencial literal",
+        "arquivo": "entrega2-hash/entrega2_auth.py",
+        "linha": 277,
+        "motivo": "Senhas fictícias usadas apenas na demonstração, sem valor para nenhum sistema."
+      }
+    ],
+    "historico_arquivos_sensiveis": [],
+    "historico_commits_chave": 0
+  },
+  "testes": {
+    "reteste": {
+      "total": 16,
+      "falhas": 19,
+      "erros": 0,
+      "ignorados": 0,
+      "aprovado": false
+    },
+    "existentes": [
+      {
+        "total": 18,
+        "falhas": 0,
+        "erros": 0,
+        "ignorados": 0,
+        "aprovado": true,
+        "modulo": "entrega2-hash/testes_auth"
+      },
+      {
+        "total": 43,
+        "falhas": 0,
+        "erros": 0,
+        "ignorados": 0,
+        "aprovado": true,
+        "modulo": "entrega3-nmap/testes_varredura"
+      }
+    ]
+  }
+}

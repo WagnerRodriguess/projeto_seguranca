@@ -1,0 +1,12 @@
+{
+  "rotulo": "antes",
+  "data_utc": "2026-12-01T03:19:20+00:00",
+  "python": "3.13.3",
+  "sistema": "Windows",
+  "bandit": "bandit 1.9.4",
+  "pip_audit": "pip-audit 2.10.1",
+  "git": {
+    "commit": "97723e2",
+    "arquivos_modificados": 0
+  }
+}

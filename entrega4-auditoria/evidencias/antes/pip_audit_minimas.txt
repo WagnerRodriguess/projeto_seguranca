@@ -1,0 +1,22 @@
+Versões mínimas permitidas pelo requirements.txt: cryptography==42.0.0, argon2-cffi==23.1.0
+
+Name         Version ID                  Fix Versions
+------------ ------- ------------------- ------------
+cryptography 42.0.0  PYSEC-2026-1285     42.0.2
+cryptography 42.0.0  PYSEC-2024-225      42.0.4
+cryptography 42.0.0  PYSEC-2024-225      42.0.4
+cryptography 42.0.0  PYSEC-2026-1284     44.0.1
+cryptography 42.0.0  PYSEC-2026-2141     46.0.5
+cryptography 42.0.0  PYSEC-2026-35       46.0.6
+cryptography 42.0.0  PYSEC-2026-35       46.0.6
+cryptography 42.0.0  PYSEC-2026-1284     44.0.1
+cryptography 42.0.0  PYSEC-2026-1285     42.0.2
+cryptography 42.0.0  PYSEC-2026-2141     46.0.5
+cryptography 42.0.0  PYSEC-2026-3553     49.0.0
+cryptography 42.0.0  PYSEC-2026-3553     49.0.0
+cryptography 42.0.0  PYSEC-2026-3554     49.0.0
+cryptography 42.0.0  GHSA-h4gh-qq45-vh27 43.0.1
+cryptography 42.0.0  GHSA-537c-gmf6-5ccf 48.0.1
+WARNING:pip_audit._cli:--no-deps is supported, but users are encouraged to fully hash their pinned dependencies
+WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
+Found 15 known vulnerabilities in 1 package

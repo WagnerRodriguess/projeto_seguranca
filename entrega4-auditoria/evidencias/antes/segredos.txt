@@ -1,0 +1,4 @@
+entrega1-cripto/entrega1_cripto.py:131  credencial literal
+entrega2-hash/entrega2_auth.py:233  credencial literal (risco aceito: Senhas fictícias usadas apenas na demonstração, sem valor para nenhum sistema.)
+entrega2-hash/entrega2_auth.py:276  credencial literal (risco aceito: Senhas fictícias usadas apenas na demonstração, sem valor para nenhum sistema.)
+entrega2-hash/entrega2_auth.py:277  credencial literal (risco aceito: Senhas fictícias usadas apenas na demonstração, sem valor para nenhum sistema.)

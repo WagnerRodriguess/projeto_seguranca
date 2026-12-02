@@ -13,6 +13,7 @@ Modo interativo (asteriscos; pergunta se deseja ver a senha): python entrega2_au
 """
 import getpass
 import hashlib
+import logging
 import os
 import re
 import sqlite3
@@ -30,6 +31,7 @@ DATA_DIR = BASE_DIR / "dados"
 DB_PATH = DATA_DIR / "usuarios.db"
 DB_DEMO = DATA_DIR / "demo.db"
 EVID_DIR = BASE_DIR / "evidencias"
+LOG_PATH = DATA_DIR / "autenticacao.log"
 
 TIME_COST = 3
 MEMORY_COST_KIB = 65536
@@ -73,13 +75,19 @@ HASH_FALSO = ph.hash("hash-falso-para-igualar-o-tempo-de-resposta")
 
 
 # ------------------------------------------------------------------- banco de dados
+log = logging.getLogger("entrega2.auth")
+log.addHandler(logging.NullHandler())
+
+
 def agora() -> datetime:
     return datetime.now(timezone.utc)
 
 
 def conectar(caminho=DB_PATH) -> sqlite3.Connection:
     if str(caminho) != ":memory:":
-        Path(caminho).parent.mkdir(parents=True, exist_ok=True)
+        Path(caminho).parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        os.close(os.open(caminho, os.O_CREAT | os.O_WRONLY, 0o600))
+        os.chmod(caminho, 0o600)
     con = sqlite3.connect(caminho)
     con.execute(
         """
@@ -134,7 +142,9 @@ def registrar(con: sqlite3.Connection, usuario: str, senha: str):
         )
         con.commit()
     except sqlite3.IntegrityError:
+        log.warning("cadastro_recusado usuario=%r motivo=duplicado", normalizar(usuario))
         raise ValueError("Usuário já cadastrado")
+    log.info("cadastro_ok usuario=%r", normalizar(usuario))
 
 
 # ------------------------------------------------------------------------------ login
@@ -145,41 +155,44 @@ def verificar_falso(senha: str):
         pass
 
 
-def registrar_falha(con: sqlite3.Connection, id_usuario: int, falhas_atuais: int):
-    falhas = falhas_atuais + 1
-    if falhas >= MAX_TENTATIVAS:
-        ate = (agora() + timedelta(minutes=BLOQUEIO_MINUTOS)).isoformat()
-        con.execute(
-            "UPDATE usuarios SET tentativas_falhas = 0, bloqueado_ate = ? WHERE id = ?",
-            (ate, id_usuario),
-        )
-    else:
-        con.execute(
-            "UPDATE usuarios SET tentativas_falhas = ? WHERE id = ?", (falhas, id_usuario)
-        )
+def registrar_falha(con: sqlite3.Connection, id_usuario: int):
+    ate = (agora() + timedelta(minutes=BLOQUEIO_MINUTOS)).isoformat()
+    con.execute(
+        "UPDATE usuarios SET "
+        "bloqueado_ate = CASE WHEN tentativas_falhas + 1 >= ? THEN ? ELSE bloqueado_ate END, "
+        "tentativas_falhas = CASE WHEN tentativas_falhas + 1 >= ? THEN 0 ELSE tentativas_falhas + 1 END "
+        "WHERE id = ?",
+        (MAX_TENTATIVAS, ate, MAX_TENTATIVAS, id_usuario),
+    )
     con.commit()
+    atual = con.execute("SELECT tentativas_falhas FROM usuarios WHERE id = ?", (id_usuario,)).fetchone()
+    if atual and atual[0] == 0:
+        log.warning("conta_bloqueada usuario_id=%s minutos=%d", id_usuario, BLOQUEIO_MINUTOS)
 
 
 def login(con: sqlite3.Connection, usuario: str, senha: str):
     linha = con.execute(
-        "SELECT id, senha_hash, tentativas_falhas, bloqueado_ate FROM usuarios WHERE usuario = ?",
+        "SELECT id, senha_hash, bloqueado_ate FROM usuarios WHERE usuario = ?",
         (normalizar(usuario),),
     ).fetchone()
 
     if linha is None:
         verificar_falso(senha)
+        log.warning("login_falha usuario=%r motivo=usuario_inexistente", normalizar(usuario))
         return False, MSG_CREDENCIAIS
 
-    id_usuario, senha_hash, falhas, bloqueado_ate = linha
+    id_usuario, senha_hash, bloqueado_ate = linha
 
     if bloqueado_ate and datetime.fromisoformat(bloqueado_ate) > agora():
         verificar_falso(senha)
+        log.warning("login_recusado usuario=%r motivo=conta_bloqueada", normalizar(usuario))
         return False, MSG_BLOQUEADA
 
     try:
         ph.verify(senha_hash, preparar(senha))
     except (VerifyMismatchError, InvalidHashError):
-        registrar_falha(con, id_usuario, falhas)
+        registrar_falha(con, id_usuario)
+        log.warning("login_falha usuario=%r motivo=senha_incorreta", normalizar(usuario))
         return False, MSG_CREDENCIAIS
 
     novo_hash = ph.hash(preparar(senha)) if ph.check_needs_rehash(senha_hash) else senha_hash
@@ -188,6 +201,7 @@ def login(con: sqlite3.Connection, usuario: str, senha: str):
         (novo_hash, id_usuario),
     )
     con.commit()
+    log.info("login_ok usuario=%r", normalizar(usuario))
     return True, "Login realizado com sucesso"
 
 
@@ -424,7 +438,19 @@ def interativo():
     con.close()
 
 
+def configurar_logs():
+    DATA_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
+    os.close(os.open(LOG_PATH, os.O_CREAT | os.O_WRONLY, 0o600))
+    logging.basicConfig(
+        filename=LOG_PATH,
+        encoding="utf-8",
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+    )
+
+
 if __name__ == "__main__":
+    configurar_logs()
     if "--interativo" in sys.argv:
         interativo()
     else:

@@ -49,7 +49,9 @@ Controles implementados:
 - Consultas SQL **parametrizadas** (proteção contra SQL injection)
 - Mensagem única para qualquer falha: "Usuário ou senha inválidos" (evita enumeração de usuários)
 - Para usuário inexistente, executa uma verificação "falsa" para equalizar o tempo de resposta
-- Bloqueio temporário de 5 minutos após 5 falhas consecutivas
+- Bloqueio temporário de 5 minutos após 5 falhas consecutivas, com o contador atualizado de forma atômica no banco (nenhuma falha é perdida em acessos simultâneos)
+- Registro dos eventos de autenticação (cadastro, login, falhas e bloqueio) em `dados/autenticacao.log`, sem senhas e com neutralização de quebras de linha
+- Banco e log criados com permissão restrita (`600`), em pasta `700`
 - Rehash automático quando os parâmetros ficam desatualizados
 
 ## 5. Execução
@@ -65,7 +67,7 @@ python -m unittest -v testes_auth      # testes automatizados
 ```
 No modo interativo, antes de cada cadastro e de cada login o programa pergunta **"Mostrar a senha enquanto digita? (s/N)"**. O padrão (Enter ou "n") exibe um **asterisco por tecla** e aceita Backspace. Respondendo "s", a senha aparece na tela. O NIST SP 800-63B-4 recomenda oferecer a opção de exibir a senha para reduzir erros de digitação.
 
-O banco fica em `dados/` (não versionado). A demonstração usa `dados/demo.db`, recriado a cada execução, e **somente senhas fictícias**.
+O banco e o log ficam em `dados/` (não versionado). A demonstração usa `dados/demo.db`, recriado a cada execução, e **somente senhas fictícias**.
 
 ## 6. Testes e evidências
 | Evidência | Arquivo |
@@ -84,7 +86,7 @@ Pontos demonstrados: senha ausente do arquivo do banco; duas contas com a mesma 
 - O bloqueio por conta permite que alguém trave contas alheias de propósito. Melhoria: limitação por IP, atraso progressivo e CAPTCHA.
 - Aplicação de linha de comando: em um sistema web é obrigatório usar HTTPS, cookies de sessão seguros e proteção contra CSRF.
 - A senha existe em memória Python durante a verificação e não pode ser apagada com garantia.
-- Não há fluxo de recuperação de senha nem registro de auditoria dos logins.
+- Não há fluxo de recuperação de senha. O log de autenticação é local e não é enviado a um sistema de monitoramento.
 
 ## 8. Referências consultadas
 - Documentação oficial do argon2-cffi: https://argon2-cffi.readthedocs.io

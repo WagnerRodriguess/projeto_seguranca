@@ -21,10 +21,11 @@ import hashlib
 import ipaddress
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
-import xml.etree.ElementTree as ET
+import defusedxml.ElementTree as ET
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -34,6 +35,7 @@ NECESSIDADE_PADRAO = BASE_DIR / "necessidade.json"
 EVID_DIR = BASE_DIR / "evidencias"
 
 MAX_ENDERECOS = 256
+ROTULO_RE = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
 
 NIVEIS = {"Alto": 3, "Médio": 2, "Baixo": 1}
 
@@ -498,6 +500,8 @@ def hash_arquivo(caminho: Path) -> str:
 
 
 def escanear(args) -> int:
+    if not ROTULO_RE.fullmatch(args.rotulo):
+        raise ErroEscopo("Rótulo inválido: use apenas letras, números, '_' e '-' (até 40 caracteres)")
     escopo = carregar_escopo(args.escopo)
     rede = validar_alvo(args.alvo, escopo["_redes"])
     nmap = localizar_nmap()

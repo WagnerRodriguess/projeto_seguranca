@@ -29,7 +29,7 @@ Um serviço (A) precisa enviar uma mensagem a outro (B) garantindo que **só B a
 pip install cryptography
 python entrega1_cripto.py
 ```
-Execute dentro da pasta `entrega1-cripto/`. Gera `./keys/` (PEM; privadas protegidas por senha, `chmod 600`; **não versionada**) e `evidencias/pacote_exemplo.json`.
+Execute dentro da pasta `entrega1-cripto/`. O programa pede a senha que protege as chaves privadas (mínimo de 12 caracteres, digitada sem eco); para execução sem interação, defina a variável de ambiente `ENTREGA1_SENHA_CHAVES`. Gera `./keys/` (PEM; privadas protegidas por senha e criadas já com permissão `600`, em pasta `700`; **não versionada**) e `evidencias/pacote_exemplo.json`.
 
 ## 5. Testes e evidências (ver `evidencias/saida_execucao.txt`)
 | # | Cenário | Resultado esperado | Obtido |
@@ -52,7 +52,7 @@ Uma chave pública sozinha não prova de quem ela é: um atacante poderia trocá
 
 ## 7. Gestão de chaves
 - Chaves privadas salvas em PEM/PKCS#8 **cifradas por senha** e com permissão restrita; **nunca** versionar `keys/` no Git (use `.gitignore`).
-- A senha do script é de laboratório; em produção usar cofre de segredos (Vault, KMS, variáveis de ambiente protegidas).
+- A senha que protege as chaves privadas não fica no código: vem da variável de ambiente `ENTREGA1_SENHA_CHAVES` ou é digitada; em produção usar cofre de segredos (Vault, KMS).
 - Chave AES é efêmera (uma por mensagem) e nunca é gravada.
 - Rotação periódica e revogação em caso de comprometimento.
 
@@ -60,7 +60,7 @@ Uma chave pública sozinha não prova de quem ela é: um atacante poderia trocá
 - Sem PKI real: não há validação da identidade dona das chaves públicas.
 - Sem proteção contra **replay** (reenvio de pacote válido): adicionar timestamp/ID único assinado.
 - Sem *forward secrecy* na cifragem: comprometer a chave RSA de B expõe mensagens antigas interceptadas. Alternativa: ECDH efêmero (X25519) + HKDF.
-- Chaves em disco com senha fixa no código (apenas didático).
+- A senha das chaves privadas depende de quem executa o programa; em produção, usar cofre de segredos e rotação (achado corrigido na auditoria da Entrega 4).
 - RSA-3072 e Ed25519 não são resistentes a computadores quânticos; acompanhar padrões pós-quânticos (ML-KEM / ML-DSA, NIST FIPS 203/204).
 - Melhoria: usar certificados X.509 próprios (ex.: gerados com `cryptography.x509` ou OpenSSL) para demonstrar uma mini-PKI.
 

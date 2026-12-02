@@ -1,0 +1,100 @@
+{
+  "bandit": {
+    "executado": true,
+    "alto": 0,
+    "medio": 0,
+    "baixo": 0,
+    "itens": [],
+    "aceitos": [
+      {
+        "id": "B404",
+        "severidade": "LOW",
+        "arquivo": "entrega3-nmap/varredura.py",
+        "linha": 26,
+        "texto": "Consider possible security implications associated with the subprocess module.",
+        "motivo": "Uso legítimo do módulo subprocess: a ferramenta precisa executar o Nmap."
+      },
+      {
+        "id": "B603",
+        "severidade": "LOW",
+        "arquivo": "entrega3-nmap/varredura.py",
+        "linha": 162,
+        "texto": "subprocess call - check for execution of untrusted input.",
+        "motivo": "Chamadas sem shell e com argumentos em lista; o alvo é validado contra o escopo e o rótulo é restrito por expressão regular."
+      },
+      {
+        "id": "B603",
+        "severidade": "LOW",
+        "arquivo": "entrega3-nmap/varredura.py",
+        "linha": 195,
+        "texto": "subprocess call - check for execution of untrusted input.",
+        "motivo": "Chamadas sem shell e com argumentos em lista; o alvo é validado contra o escopo e o rótulo é restrito por expressão regular."
+      }
+    ]
+  },
+  "dependencias": {
+    "executado": true,
+    "pisos": [
+      "cryptography==50.0.0",
+      "argon2-cffi==23.1.0",
+      "defusedxml==0.7.1"
+    ],
+    "vulnerabilidades_instaladas": 0,
+    "vulnerabilidades_minimas": 0,
+    "avisos_distintos_minimas": 0
+  },
+  "segredos": {
+    "executado": true,
+    "achados": 0,
+    "itens": [],
+    "aceitos": [
+      {
+        "tipo": "credencial literal",
+        "arquivo": "entrega2-hash/entrega2_auth.py",
+        "linha": 247,
+        "motivo": "Senhas fictícias usadas apenas na demonstração, sem valor para nenhum sistema."
+      },
+      {
+        "tipo": "credencial literal",
+        "arquivo": "entrega2-hash/entrega2_auth.py",
+        "linha": 290,
+        "motivo": "Senhas fictícias usadas apenas na demonstração, sem valor para nenhum sistema."
+      },
+      {
+        "tipo": "credencial literal",
+        "arquivo": "entrega2-hash/entrega2_auth.py",
+        "linha": 291,
+        "motivo": "Senhas fictícias usadas apenas na demonstração, sem valor para nenhum sistema."
+      }
+    ],
+    "historico_arquivos_sensiveis": [],
+    "historico_commits_chave": 0
+  },
+  "testes": {
+    "reteste": {
+      "total": 16,
+      "falhas": 0,
+      "erros": 0,
+      "ignorados": 0,
+      "aprovado": true
+    },
+    "existentes": [
+      {
+        "total": 18,
+        "falhas": 0,
+        "erros": 0,
+        "ignorados": 0,
+        "aprovado": true,
+        "modulo": "entrega2-hash/testes_auth"
+      },
+      {
+        "total": 43,
+        "falhas": 0,
+        "erros": 0,
+        "ignorados": 0,
+        "aprovado": true,
+        "modulo": "entrega3-nmap/testes_varredura"
+      }
+    ]
+  }
+}

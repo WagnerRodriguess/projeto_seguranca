@@ -1,0 +1,21 @@
+test_a3_bloqueia_quando_o_contador_real_atinge_o_limite (testes_reteste.RetesteAutenticacao.test_a3_bloqueia_quando_o_contador_real_atinge_o_limite) ... ok
+test_a3_contador_de_falhas_nao_depende_de_leitura_obsoleta (testes_reteste.RetesteAutenticacao.test_a3_contador_de_falhas_nao_depende_de_leitura_obsoleta) ... ok
+test_a4_banco_e_pasta_sao_criados_com_permissao_restrita (testes_reteste.RetesteAutenticacao.test_a4_banco_e_pasta_sao_criados_com_permissao_restrita) ... ok
+test_a5_eventos_de_autenticacao_sao_registrados_sem_expor_senhas (testes_reteste.RetesteAutenticacao.test_a5_eventos_de_autenticacao_sao_registrados_sem_expor_senhas) ... ok
+test_a5_log_nao_permite_injecao_de_linhas (testes_reteste.RetesteAutenticacao.test_a5_log_nao_permite_injecao_de_linhas) ... ok
+test_a8_cryptography_exige_versao_sem_vulnerabilidades_conhecidas (testes_reteste.RetesteDependencias.test_a8_cryptography_exige_versao_sem_vulnerabilidades_conhecidas) ... ok
+test_a8_todas_as_dependencias_usadas_estao_declaradas (testes_reteste.RetesteDependencias.test_a8_todas_as_dependencias_usadas_estao_declaradas) ... ok
+test_a1_codigo_sem_senha_literal (testes_reteste.RetesteSegredosEChaves.test_a1_codigo_sem_senha_literal) ... ok
+test_a1_pergunta_a_senha_quando_nao_ha_variavel (testes_reteste.RetesteSegredosEChaves.test_a1_pergunta_a_senha_quando_nao_ha_variavel) ... ok
+test_a1_rejeita_senha_curta (testes_reteste.RetesteSegredosEChaves.test_a1_rejeita_senha_curta) ... ok
+test_a1_senha_vem_do_ambiente (testes_reteste.RetesteSegredosEChaves.test_a1_senha_vem_do_ambiente) ... ok
+test_a2_chaves_privadas_sao_criadas_com_permissao_0600 (testes_reteste.RetesteSegredosEChaves.test_a2_chaves_privadas_sao_criadas_com_permissao_0600) ... ok
+test_a6_rotulos_com_travessia_de_diretorio_sao_recusados (testes_reteste.RetesteVarredura.test_a6_rotulos_com_travessia_de_diretorio_sao_recusados) ... ok
+test_a6_rotulos_validos_continuam_aceitos (testes_reteste.RetesteVarredura.test_a6_rotulos_validos_continuam_aceitos) ... ok
+test_a7_xml_com_declaracao_de_entidade_e_rejeitado (testes_reteste.RetesteVarredura.test_a7_xml_com_declaracao_de_entidade_e_rejeitado) ... ok
+test_a7_xml_legitimo_do_nmap_continua_valido (testes_reteste.RetesteVarredura.test_a7_xml_legitimo_do_nmap_continua_valido) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.188s
+
+OK

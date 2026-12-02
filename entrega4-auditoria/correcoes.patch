@@ -1,0 +1,328 @@
+--- a/requirements.txt
++++ b/requirements.txt
+@@ -1,2 +1,3 @@
+-cryptography>=42.0.0
++cryptography>=50.0.0
+ argon2-cffi>=23.1.0
++defusedxml>=0.7.1
+--- a/entrega1-cripto/entrega1_cripto.py
++++ b/entrega1-cripto/entrega1_cripto.py
+@@ -8,6 +8,7 @@
+ Execução:   python entrega1_cripto.py
+ """
+ import base64
++import getpass
+ import json
+ import os
+ from pathlib import Path
+@@ -21,6 +22,8 @@
+ AES_KEY_BITS = 256    
+ NONCE_BYTES = 12        
+ BASE_DIR = Path(__file__).resolve().parent
++SENHA_ENV = "ENTREGA1_SENHA_CHAVES"
++SENHA_MIN = 12
+ KEYS_DIR = BASE_DIR / "keys"
+ EVID_DIR = BASE_DIR / "evidencias"
+ 
+@@ -50,17 +53,31 @@
+     return rsa_priv, ed_priv
+ 
+ 
++def obter_senha_chaves() -> bytes:
++    senha = os.environ.get(SENHA_ENV) or getpass.getpass("Senha para proteger as chaves privadas: ")
++    if len(senha) < SENHA_MIN:
++        raise SystemExit(f"Senha muito curta: mínimo de {SENHA_MIN} caracteres")
++    return senha.encode()
++
++
++def gravar_privada(caminho: Path, conteudo: bytes):
++    fd = os.open(caminho, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
++    with os.fdopen(fd, "wb") as arquivo:
++        arquivo.write(conteudo)
++
++
+ def salvar_chaves(rsa_priv, ed_priv, senha: bytes):
+     """Persiste as chaves privadas CIFRADAS por senha (PEM/PKCS8) e as públicas em claro."""
+-    KEYS_DIR.mkdir(exist_ok=True)
++    KEYS_DIR.mkdir(mode=0o700, exist_ok=True)
++    os.chmod(KEYS_DIR, 0o700)
+     enc = serialization.BestAvailableEncryption(senha)
+     pk8 = serialization.PrivateFormat.PKCS8
+     pem = serialization.Encoding.PEM
+     pub = serialization.PublicFormat.SubjectPublicKeyInfo
+ 
+-    (KEYS_DIR / "destinatario_rsa_priv.pem").write_bytes(rsa_priv.private_bytes(pem, pk8, enc))
++    gravar_privada(KEYS_DIR / "destinatario_rsa_priv.pem", rsa_priv.private_bytes(pem, pk8, enc))
+     (KEYS_DIR / "destinatario_rsa_pub.pem").write_bytes(rsa_priv.public_key().public_bytes(pem, pub))
+-    (KEYS_DIR / "remetente_ed25519_priv.pem").write_bytes(ed_priv.private_bytes(pem, pk8, enc))
++    gravar_privada(KEYS_DIR / "remetente_ed25519_priv.pem", ed_priv.private_bytes(pem, pk8, enc))
+     (KEYS_DIR / "remetente_ed25519_pub.pem").write_bytes(ed_priv.public_key().public_bytes(pem, pub))
+     for f in KEYS_DIR.glob("*_priv.pem"):
+         os.chmod(f, 0o600)  
+@@ -128,7 +145,7 @@
+ 
+     # Geração e armazenamento das chaves
+     rsa_priv, ed_priv = gerar_chaves()
+-    salvar_chaves(rsa_priv, ed_priv, senha=b"senha-de-laboratorio-trocar")
++    salvar_chaves(rsa_priv, ed_priv, senha=obter_senha_chaves())
+     print(f"[1] Chaves geradas (RSA-{RSA_BITS} e Ed25519) e salvas em ./{KEYS_DIR.name}/")
+ 
+     mensagem = "Transferir R$ 1.000,00 para a conta 1234-5".encode()
+@@ -143,7 +160,8 @@
+     print("\n--- TESTE 1: pacote íntegro ---")
+     recebida = receber(pacote, rsa_priv, ed_priv.public_key())
+     print(f"Sucesso. Mensagem recuperada: {recebida.decode()}")
+-    assert recebida == mensagem
++    if recebida != mensagem:
++        raise RuntimeError("A mensagem recuperada difere da original")
+ 
+     # Teste 2: texto cifrado adulterado
+     print("\n--- TESTE 2: 1 bit do texto cifrado adulterado ---")
+--- a/entrega2-hash/entrega2_auth.py
++++ b/entrega2-hash/entrega2_auth.py
+@@ -13,6 +13,7 @@
+ """
+ import getpass
+ import hashlib
++import logging
+ import os
+ import re
+ import sqlite3
+@@ -30,6 +31,7 @@
+ DB_PATH = DATA_DIR / "usuarios.db"
+ DB_DEMO = DATA_DIR / "demo.db"
+ EVID_DIR = BASE_DIR / "evidencias"
++LOG_PATH = DATA_DIR / "autenticacao.log"
+ 
+ TIME_COST = 3
+ MEMORY_COST_KIB = 65536
+@@ -73,13 +75,19 @@
+ 
+ 
+ # ------------------------------------------------------------------- banco de dados
++log = logging.getLogger("entrega2.auth")
++log.addHandler(logging.NullHandler())
++
++
+ def agora() -> datetime:
+     return datetime.now(timezone.utc)
+ 
+ 
+ def conectar(caminho=DB_PATH) -> sqlite3.Connection:
+     if str(caminho) != ":memory:":
+-        Path(caminho).parent.mkdir(parents=True, exist_ok=True)
++        Path(caminho).parent.mkdir(parents=True, exist_ok=True, mode=0o700)
++        os.close(os.open(caminho, os.O_CREAT | os.O_WRONLY, 0o600))
++        os.chmod(caminho, 0o600)
+     con = sqlite3.connect(caminho)
+     con.execute(
+         """
+@@ -134,7 +142,9 @@
+         )
+         con.commit()
+     except sqlite3.IntegrityError:
++        log.warning("cadastro_recusado usuario=%r motivo=duplicado", normalizar(usuario))
+         raise ValueError("Usuário já cadastrado")
++    log.info("cadastro_ok usuario=%r", normalizar(usuario))
+ 
+ 
+ # ------------------------------------------------------------------------------ login
+@@ -145,41 +155,44 @@
+         pass
+ 
+ 
+-def registrar_falha(con: sqlite3.Connection, id_usuario: int, falhas_atuais: int):
+-    falhas = falhas_atuais + 1
+-    if falhas >= MAX_TENTATIVAS:
+-        ate = (agora() + timedelta(minutes=BLOQUEIO_MINUTOS)).isoformat()
+-        con.execute(
+-            "UPDATE usuarios SET tentativas_falhas = 0, bloqueado_ate = ? WHERE id = ?",
+-            (ate, id_usuario),
+-        )
+-    else:
+-        con.execute(
+-            "UPDATE usuarios SET tentativas_falhas = ? WHERE id = ?", (falhas, id_usuario)
+-        )
++def registrar_falha(con: sqlite3.Connection, id_usuario: int):
++    ate = (agora() + timedelta(minutes=BLOQUEIO_MINUTOS)).isoformat()
++    con.execute(
++        "UPDATE usuarios SET "
++        "bloqueado_ate = CASE WHEN tentativas_falhas + 1 >= ? THEN ? ELSE bloqueado_ate END, "
++        "tentativas_falhas = CASE WHEN tentativas_falhas + 1 >= ? THEN 0 ELSE tentativas_falhas + 1 END "
++        "WHERE id = ?",
++        (MAX_TENTATIVAS, ate, MAX_TENTATIVAS, id_usuario),
++    )
+     con.commit()
++    atual = con.execute("SELECT tentativas_falhas FROM usuarios WHERE id = ?", (id_usuario,)).fetchone()
++    if atual and atual[0] == 0:
++        log.warning("conta_bloqueada usuario_id=%s minutos=%d", id_usuario, BLOQUEIO_MINUTOS)
+ 
+ 
+ def login(con: sqlite3.Connection, usuario: str, senha: str):
+     linha = con.execute(
+-        "SELECT id, senha_hash, tentativas_falhas, bloqueado_ate FROM usuarios WHERE usuario = ?",
++        "SELECT id, senha_hash, bloqueado_ate FROM usuarios WHERE usuario = ?",
+         (normalizar(usuario),),
+     ).fetchone()
+ 
+     if linha is None:
+         verificar_falso(senha)
++        log.warning("login_falha usuario=%r motivo=usuario_inexistente", normalizar(usuario))
+         return False, MSG_CREDENCIAIS
+ 
+-    id_usuario, senha_hash, falhas, bloqueado_ate = linha
++    id_usuario, senha_hash, bloqueado_ate = linha
+ 
+     if bloqueado_ate and datetime.fromisoformat(bloqueado_ate) > agora():
+         verificar_falso(senha)
++        log.warning("login_recusado usuario=%r motivo=conta_bloqueada", normalizar(usuario))
+         return False, MSG_BLOQUEADA
+ 
+     try:
+         ph.verify(senha_hash, preparar(senha))
+     except (VerifyMismatchError, InvalidHashError):
+-        registrar_falha(con, id_usuario, falhas)
++        registrar_falha(con, id_usuario)
++        log.warning("login_falha usuario=%r motivo=senha_incorreta", normalizar(usuario))
+         return False, MSG_CREDENCIAIS
+ 
+     novo_hash = ph.hash(preparar(senha)) if ph.check_needs_rehash(senha_hash) else senha_hash
+@@ -188,6 +201,7 @@
+         (novo_hash, id_usuario),
+     )
+     con.commit()
++    log.info("login_ok usuario=%r", normalizar(usuario))
+     return True, "Login realizado com sucesso"
+ 
+ 
+@@ -424,7 +438,19 @@
+     con.close()
+ 
+ 
++def configurar_logs():
++    DATA_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
++    os.close(os.open(LOG_PATH, os.O_CREAT | os.O_WRONLY, 0o600))
++    logging.basicConfig(
++        filename=LOG_PATH,
++        encoding="utf-8",
++        level=logging.INFO,
++        format="%(asctime)s %(levelname)s %(message)s",
++    )
++
++
+ if __name__ == "__main__":
++    configurar_logs()
+     if "--interativo" in sys.argv:
+         interativo()
+     else:
+--- a/entrega3-nmap/varredura.py
++++ b/entrega3-nmap/varredura.py
+@@ -21,10 +21,11 @@
+ import ipaddress
+ import json
+ import os
++import re
+ import shutil
+ import subprocess
+ import sys
+-import xml.etree.ElementTree as ET
++import defusedxml.ElementTree as ET
+ from datetime import date, datetime, timezone
+ from pathlib import Path
+ 
+@@ -34,6 +35,7 @@
+ EVID_DIR = BASE_DIR / "evidencias"
+ 
+ MAX_ENDERECOS = 256
++ROTULO_RE = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
+ 
+ NIVEIS = {"Alto": 3, "Médio": 2, "Baixo": 1}
+ 
+@@ -498,6 +500,8 @@
+ 
+ 
+ def escanear(args) -> int:
++    if not ROTULO_RE.fullmatch(args.rotulo):
++        raise ErroEscopo("Rótulo inválido: use apenas letras, números, '_' e '-' (até 40 caracteres)")
+     escopo = carregar_escopo(args.escopo)
+     rede = validar_alvo(args.alvo, escopo["_redes"])
+     nmap = localizar_nmap()
+--- a/entrega1-cripto/README.md
++++ b/entrega1-cripto/README.md
+@@ -29,7 +29,7 @@
+ pip install cryptography
+ python entrega1_cripto.py
+ ```
+-Execute dentro da pasta `entrega1-cripto/`. Gera `./keys/` (PEM; privadas protegidas por senha, `chmod 600`; **não versionada**) e `evidencias/pacote_exemplo.json`.
++Execute dentro da pasta `entrega1-cripto/`. O programa pede a senha que protege as chaves privadas (mínimo de 12 caracteres, digitada sem eco); para execução sem interação, defina a variável de ambiente `ENTREGA1_SENHA_CHAVES`. Gera `./keys/` (PEM; privadas protegidas por senha e criadas já com permissão `600`, em pasta `700`; **não versionada**) e `evidencias/pacote_exemplo.json`.
+ 
+ ## 5. Testes e evidências (ver `evidencias/saida_execucao.txt`)
+ | # | Cenário | Resultado esperado | Obtido |
+@@ -52,7 +52,7 @@
+ 
+ ## 7. Gestão de chaves
+ - Chaves privadas salvas em PEM/PKCS#8 **cifradas por senha** e com permissão restrita; **nunca** versionar `keys/` no Git (use `.gitignore`).
+-- A senha do script é de laboratório; em produção usar cofre de segredos (Vault, KMS, variáveis de ambiente protegidas).
++- A senha que protege as chaves privadas não fica no código: vem da variável de ambiente `ENTREGA1_SENHA_CHAVES` ou é digitada; em produção usar cofre de segredos (Vault, KMS).
+ - Chave AES é efêmera (uma por mensagem) e nunca é gravada.
+ - Rotação periódica e revogação em caso de comprometimento.
+ 
+@@ -60,7 +60,7 @@
+ - Sem PKI real: não há validação da identidade dona das chaves públicas.
+ - Sem proteção contra **replay** (reenvio de pacote válido): adicionar timestamp/ID único assinado.
+ - Sem *forward secrecy* na cifragem: comprometer a chave RSA de B expõe mensagens antigas interceptadas. Alternativa: ECDH efêmero (X25519) + HKDF.
+-- Chaves em disco com senha fixa no código (apenas didático).
++- A senha das chaves privadas depende de quem executa o programa; em produção, usar cofre de segredos e rotação (achado corrigido na auditoria da Entrega 4).
+ - RSA-3072 e Ed25519 não são resistentes a computadores quânticos; acompanhar padrões pós-quânticos (ML-KEM / ML-DSA, NIST FIPS 203/204).
+ - Melhoria: usar certificados X.509 próprios (ex.: gerados com `cryptography.x509` ou OpenSSL) para demonstrar uma mini-PKI.
+ 
+--- a/entrega2-hash/README.md
++++ b/entrega2-hash/README.md
+@@ -49,7 +49,9 @@
+ - Consultas SQL **parametrizadas** (proteção contra SQL injection)
+ - Mensagem única para qualquer falha: "Usuário ou senha inválidos" (evita enumeração de usuários)
+ - Para usuário inexistente, executa uma verificação "falsa" para equalizar o tempo de resposta
+-- Bloqueio temporário de 5 minutos após 5 falhas consecutivas
++- Bloqueio temporário de 5 minutos após 5 falhas consecutivas, com o contador atualizado de forma atômica no banco (nenhuma falha é perdida em acessos simultâneos)
++- Registro dos eventos de autenticação (cadastro, login, falhas e bloqueio) em `dados/autenticacao.log`, sem senhas e com neutralização de quebras de linha
++- Banco e log criados com permissão restrita (`600`), em pasta `700`
+ - Rehash automático quando os parâmetros ficam desatualizados
+ 
+ ## 5. Execução
+@@ -65,7 +67,7 @@
+ ```
+ No modo interativo, antes de cada cadastro e de cada login o programa pergunta **"Mostrar a senha enquanto digita? (s/N)"**. O padrão (Enter ou "n") exibe um **asterisco por tecla** e aceita Backspace. Respondendo "s", a senha aparece na tela. O NIST SP 800-63B-4 recomenda oferecer a opção de exibir a senha para reduzir erros de digitação.
+ 
+-O banco fica em `dados/` (não versionado). A demonstração usa `dados/demo.db`, recriado a cada execução, e **somente senhas fictícias**.
++O banco e o log ficam em `dados/` (não versionado). A demonstração usa `dados/demo.db`, recriado a cada execução, e **somente senhas fictícias**.
+ 
+ ## 6. Testes e evidências
+ | Evidência | Arquivo |
+@@ -84,7 +86,7 @@
+ - O bloqueio por conta permite que alguém trave contas alheias de propósito. Melhoria: limitação por IP, atraso progressivo e CAPTCHA.
+ - Aplicação de linha de comando: em um sistema web é obrigatório usar HTTPS, cookies de sessão seguros e proteção contra CSRF.
+ - A senha existe em memória Python durante a verificação e não pode ser apagada com garantia.
+-- Não há fluxo de recuperação de senha nem registro de auditoria dos logins.
++- Não há fluxo de recuperação de senha. O log de autenticação é local e não é enviado a um sistema de monitoramento.
+ 
+ ## 8. Referências consultadas
+ - Documentação oficial do argon2-cffi: https://argon2-cffi.readthedocs.io
+--- a/entrega3-nmap/README.md
++++ b/entrega3-nmap/README.md
+@@ -13,13 +13,14 @@
+ | Scanner | Máquina hospedeira (ou segunda VM) com Nmap 7.9x e Python 3.10+ |
+ | Rede do laboratório | `192.168.56.0/24` (padrão do host-only), configurável em `escopo.json` |
+ | Serviços do alvo ("antes") | SSH (22/tcp), FTP (21/tcp), HTTP (80/tcp), MariaDB (3306/tcp), Samba (139/tcp, 445/tcp, 137-138/udp) |
+-| Bibliotecas | Somente biblioteca padrão do Python (`argparse`, `ipaddress`, `xml.etree`, `subprocess`); sem dependências extras |
++| Bibliotecas | Biblioteca padrão do Python (`argparse`, `ipaddress`, `subprocess`) e `defusedxml` para a leitura segura dos XML do Nmap |
+ 
+ ## 3. Autorização e escopo
+ Toda execução exige o arquivo `escopo.json`, que registra os responsáveis, a data e a janela da autorização e as redes permitidas. O script:
+ - **não executa** se a data ou os responsáveis não estiverem registrados;
+ - **recusa** alvos fora das redes autorizadas, nomes de host, redes com bits de host e alvos com mais de 256 endereços;
+-- **recusa** qualquer rede que não seja privada ou de loopback, mesmo que esteja listada no arquivo.
++- **recusa** qualquer rede que não seja privada ou de loopback, mesmo que esteja listada no arquivo;
++- **recusa** rótulos de evidência com caracteres fora de letras, números, `_` e `-`, o que impede a gravação fora da pasta de evidências.
+ 
+ Todos os testes ocorrem em máquinas virtuais próprias. Nenhum alvo público, da universidade ou de terceiros é varrido. A invasão de dispositivo informático é tipificada pela Lei nº 12.737/2012 (art. 154-A do Código Penal), o que reforça a necessidade de autorização expressa.
+ 

@@ -1,0 +1,361 @@
+test_a3_bloqueia_quando_o_contador_real_atinge_o_limite (testes_reteste.RetesteAutenticacao.test_a3_bloqueia_quando_o_contador_real_atinge_o_limite) ... FAIL
+test_a3_contador_de_falhas_nao_depende_de_leitura_obsoleta (testes_reteste.RetesteAutenticacao.test_a3_contador_de_falhas_nao_depende_de_leitura_obsoleta) ... FAIL
+test_a4_banco_e_pasta_sao_criados_com_permissao_restrita (testes_reteste.RetesteAutenticacao.test_a4_banco_e_pasta_sao_criados_com_permissao_restrita) ... FAIL
+test_a5_eventos_de_autenticacao_sao_registrados_sem_expor_senhas (testes_reteste.RetesteAutenticacao.test_a5_eventos_de_autenticacao_sao_registrados_sem_expor_senhas) ... FAIL
+test_a5_log_nao_permite_injecao_de_linhas (testes_reteste.RetesteAutenticacao.test_a5_log_nao_permite_injecao_de_linhas) ... FAIL
+test_a8_cryptography_exige_versao_sem_vulnerabilidades_conhecidas (testes_reteste.RetesteDependencias.test_a8_cryptography_exige_versao_sem_vulnerabilidades_conhecidas) ... FAIL
+test_a8_todas_as_dependencias_usadas_estao_declaradas (testes_reteste.RetesteDependencias.test_a8_todas_as_dependencias_usadas_estao_declaradas) ... 
+  test_a8_todas_as_dependencias_usadas_estao_declaradas (testes_reteste.RetesteDependencias.test_a8_todas_as_dependencias_usadas_estao_declaradas) (pacote='defusedxml') ... FAIL
+test_a1_codigo_sem_senha_literal (testes_reteste.RetesteSegredosEChaves.test_a1_codigo_sem_senha_literal) ... FAIL
+test_a1_pergunta_a_senha_quando_nao_ha_variavel (testes_reteste.RetesteSegredosEChaves.test_a1_pergunta_a_senha_quando_nao_ha_variavel) ... FAIL
+test_a1_rejeita_senha_curta (testes_reteste.RetesteSegredosEChaves.test_a1_rejeita_senha_curta) ... FAIL
+test_a1_senha_vem_do_ambiente (testes_reteste.RetesteSegredosEChaves.test_a1_senha_vem_do_ambiente) ... FAIL
+test_a2_chaves_privadas_sao_criadas_com_permissao_0600 (testes_reteste.RetesteSegredosEChaves.test_a2_chaves_privadas_sao_criadas_com_permissao_0600) ... FAIL
+test_a6_rotulos_com_travessia_de_diretorio_sao_recusados (testes_reteste.RetesteVarredura.test_a6_rotulos_com_travessia_de_diretorio_sao_recusados) ... 
+  test_a6_rotulos_com_travessia_de_diretorio_sao_recusados (testes_reteste.RetesteVarredura.test_a6_rotulos_com_travessia_de_diretorio_sao_recusados) (rotulo='../fora') ... FAIL
+  test_a6_rotulos_com_travessia_de_diretorio_sao_recusados (testes_reteste.RetesteVarredura.test_a6_rotulos_com_travessia_de_diretorio_sao_recusados) (rotulo='..\\..\\fora') ... FAIL
+  test_a6_rotulos_com_travessia_de_diretorio_sao_recusados (testes_reteste.RetesteVarredura.test_a6_rotulos_com_travessia_de_diretorio_sao_recusados) (rotulo='a/b') ... FAIL
+  test_a6_rotulos_com_travessia_de_diretorio_sao_recusados (testes_reteste.RetesteVarredura.test_a6_rotulos_com_travessia_de_diretorio_sao_recusados) (rotulo='a b') ... FAIL
+  test_a6_rotulos_com_travessia_de_diretorio_sao_recusados (testes_reteste.RetesteVarredura.test_a6_rotulos_com_travessia_de_diretorio_sao_recusados) (rotulo='') ... FAIL
+  test_a6_rotulos_com_travessia_de_diretorio_sao_recusados (testes_reteste.RetesteVarredura.test_a6_rotulos_com_travessia_de_diretorio_sao_recusados) (rotulo='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx') ... FAIL
+test_a6_rotulos_validos_continuam_aceitos (testes_reteste.RetesteVarredura.test_a6_rotulos_validos_continuam_aceitos) ... ok
+test_a7_xml_com_declaracao_de_entidade_e_rejeitado (testes_reteste.RetesteVarredura.test_a7_xml_com_declaracao_de_entidade_e_rejeitado) ... FAIL
+test_a7_xml_legitimo_do_nmap_continua_valido (testes_reteste.RetesteVarredura.test_a7_xml_legitimo_do_nmap_continua_valido) ... ok
+
+======================================================================
+FAIL: test_a3_bloqueia_quando_o_contador_real_atinge_o_limite (testes_reteste.RetesteAutenticacao.test_a3_bloqueia_quando_o_contador_real_atinge_o_limite)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 141, in test_a3_bloqueia_quando_o_contador_real_atinge_o_limite
+    self.assertIsNotNone(bloqueado, "a conta não foi bloqueada")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : a conta não foi bloqueada
+
+======================================================================
+FAIL: test_a3_contador_de_falhas_nao_depende_de_leitura_obsoleta (testes_reteste.RetesteAutenticacao.test_a3_contador_de_falhas_nao_depende_de_leitura_obsoleta)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 135, in test_a3_contador_de_falhas_nao_depende_de_leitura_obsoleta
+    self.assertEqual(atual, 4, "falha perdida: o contador foi sobrescrito com um valor desatualizado")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 4 : falha perdida: o contador foi sobrescrito com um valor desatualizado
+
+======================================================================
+FAIL: test_a4_banco_e_pasta_sao_criados_com_permissao_restrita (testes_reteste.RetesteAutenticacao.test_a4_banco_e_pasta_sao_criados_com_permissao_restrita)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 156, in test_a4_banco_e_pasta_sao_criados_com_permissao_restrita
+    self.assertTrue(banco and all(modo == 0o600 for _, modo in banco),
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    "o arquivo do banco não foi criado com permissão 0600")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [] is not true : o arquivo do banco não foi criado com permissão 0600
+
+======================================================================
+FAIL: test_a5_eventos_de_autenticacao_sao_registrados_sem_expor_senhas (testes_reteste.RetesteAutenticacao.test_a5_eventos_de_autenticacao_sao_registrados_sem_expor_senhas)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 164, in test_a5_eventos_de_autenticacao_sao_registrados_sem_expor_senhas
+    with self.assertLogs("entrega2.auth", level="INFO") as capturado:
+         ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\unittest\_log.py", line 84, in __exit__
+    self._raiseFailure(
+    ~~~~~~~~~~~~~~~~~~^
+        "no logs of level {} or higher triggered on {}"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        .format(logging.getLevelName(self.level), self.logger.name))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: no logs of level INFO or higher triggered on entrega2.auth
+
+======================================================================
+FAIL: test_a5_log_nao_permite_injecao_de_linhas (testes_reteste.RetesteAutenticacao.test_a5_log_nao_permite_injecao_de_linhas)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 177, in test_a5_log_nao_permite_injecao_de_linhas
+    with self.assertLogs("entrega2.auth", level="INFO") as capturado:
+         ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\unittest\_log.py", line 84, in __exit__
+    self._raiseFailure(
+    ~~~~~~~~~~~~~~~~~~^
+        "no logs of level {} or higher triggered on {}"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        .format(logging.getLevelName(self.level), self.logger.name))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: no logs of level INFO or higher triggered on entrega2.auth
+
+======================================================================
+FAIL: test_a8_cryptography_exige_versao_sem_vulnerabilidades_conhecidas (testes_reteste.RetesteDependencias.test_a8_cryptography_exige_versao_sem_vulnerabilidades_conhecidas)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 256, in test_a8_cryptography_exige_versao_sem_vulnerabilidades_conhecidas
+    self.assertGreaterEqual(piso(self.requisitos, "cryptography") or (0,), (50, 0, 0))
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (42, 0, 0) not greater than or equal to (50, 0, 0)
+
+======================================================================
+FAIL: test_a8_todas_as_dependencias_usadas_estao_declaradas (testes_reteste.RetesteDependencias.test_a8_todas_as_dependencias_usadas_estao_declaradas) (pacote='defusedxml')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 261, in test_a8_todas_as_dependencias_usadas_estao_declaradas
+    self.assertIsNotNone(piso(self.requisitos, pacote), f"{pacote} sem versão mínima declarada")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : defusedxml sem versão mínima declarada
+
+======================================================================
+FAIL: test_a1_codigo_sem_senha_literal (testes_reteste.RetesteSegredosEChaves.test_a1_codigo_sem_senha_literal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 61, in test_a1_codigo_sem_senha_literal
+    self.assertIsNone(re.search(r"\bsenha\s*=\s*b?[\"']", texto),
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                      "há senha literal no código-fonte")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <re.Match object; span=(4908, 4916), match='senha=b"'> is not None : há senha literal no código-fonte
+
+======================================================================
+FAIL: test_a1_pergunta_a_senha_quando_nao_ha_variavel (testes_reteste.RetesteSegredosEChaves.test_a1_pergunta_a_senha_quando_nao_ha_variavel)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 76, in test_a1_pergunta_a_senha_quando_nao_ha_variavel
+    self.assertTrue(hasattr(self.mod, "obter_senha_chaves"), "função obter_senha_chaves ausente")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : função obter_senha_chaves ausente
+
+======================================================================
+FAIL: test_a1_rejeita_senha_curta (testes_reteste.RetesteSegredosEChaves.test_a1_rejeita_senha_curta)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 70, in test_a1_rejeita_senha_curta
+    self.assertTrue(hasattr(self.mod, "obter_senha_chaves"), "função obter_senha_chaves ausente")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : função obter_senha_chaves ausente
+
+======================================================================
+FAIL: test_a1_senha_vem_do_ambiente (testes_reteste.RetesteSegredosEChaves.test_a1_senha_vem_do_ambiente)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 65, in test_a1_senha_vem_do_ambiente
+    self.assertTrue(hasattr(self.mod, "obter_senha_chaves"), "função obter_senha_chaves ausente")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : função obter_senha_chaves ausente
+
+======================================================================
+FAIL: test_a2_chaves_privadas_sao_criadas_com_permissao_0600 (testes_reteste.RetesteSegredosEChaves.test_a2_chaves_privadas_sao_criadas_com_permissao_0600)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 98, in test_a2_chaves_privadas_sao_criadas_com_permissao_0600
+    self.assertEqual(len(privadas), 2, "as chaves privadas não foram criadas com os.open")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2 : as chaves privadas não foram criadas com os.open
+
+======================================================================
+FAIL: test_a6_rotulos_com_travessia_de_diretorio_sao_recusados (testes_reteste.RetesteVarredura.test_a6_rotulos_com_travessia_de_diretorio_sao_recusados) (rotulo='../fora')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 221, in test_a6_rotulos_com_travessia_de_diretorio_sao_recusados
+    codigo = self.executar_com_rotulo(rotulo)
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 214, in executar_com_rotulo
+    return self.v.main(["escanear", "--alvo", "192.168.56.101", "--rotulo", rotulo,
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        "--escopo", str(self.escopo())])
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<raiz>\entrega3-nmap\varredura.py", line 586, in main
+    return escanear(args)
+  File "<raiz>\entrega3-nmap\varredura.py", line 503, in escanear
+    nmap = localizar_nmap()
+  File "C:\Python313\Lib\unittest\mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\unittest\mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\unittest\mock.py", line 1228, in _execute_mock_call
+    raise effect
+RuntimeError: nmap alcançado
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 223, in test_a6_rotulos_com_travessia_de_diretorio_sao_recusados
+    self.fail("o rótulo passou da validação e chegou à execução do Nmap")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: o rótulo passou da validação e chegou à execução do Nmap
+
+======================================================================
+FAIL: test_a6_rotulos_com_travessia_de_diretorio_sao_recusados (testes_reteste.RetesteVarredura.test_a6_rotulos_com_travessia_de_diretorio_sao_recusados) (rotulo='..\\..\\fora')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 221, in test_a6_rotulos_com_travessia_de_diretorio_sao_recusados
+    codigo = self.executar_com_rotulo(rotulo)
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 214, in executar_com_rotulo
+    return self.v.main(["escanear", "--alvo", "192.168.56.101", "--rotulo", rotulo,
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        "--escopo", str(self.escopo())])
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<raiz>\entrega3-nmap\varredura.py", line 586, in main
+    return escanear(args)
+  File "<raiz>\entrega3-nmap\varredura.py", line 503, in escanear
+    nmap = localizar_nmap()
+  File "C:\Python313\Lib\unittest\mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\unittest\mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\unittest\mock.py", line 1228, in _execute_mock_call
+    raise effect
+RuntimeError: nmap alcançado
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 223, in test_a6_rotulos_com_travessia_de_diretorio_sao_recusados
+    self.fail("o rótulo passou da validação e chegou à execução do Nmap")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: o rótulo passou da validação e chegou à execução do Nmap
+
+======================================================================
+FAIL: test_a6_rotulos_com_travessia_de_diretorio_sao_recusados (testes_reteste.RetesteVarredura.test_a6_rotulos_com_travessia_de_diretorio_sao_recusados) (rotulo='a/b')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 221, in test_a6_rotulos_com_travessia_de_diretorio_sao_recusados
+    codigo = self.executar_com_rotulo(rotulo)
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 214, in executar_com_rotulo
+    return self.v.main(["escanear", "--alvo", "192.168.56.101", "--rotulo", rotulo,
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        "--escopo", str(self.escopo())])
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<raiz>\entrega3-nmap\varredura.py", line 586, in main
+    return escanear(args)
+  File "<raiz>\entrega3-nmap\varredura.py", line 503, in escanear
+    nmap = localizar_nmap()
+  File "C:\Python313\Lib\unittest\mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\unittest\mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\unittest\mock.py", line 1228, in _execute_mock_call
+    raise effect
+RuntimeError: nmap alcançado
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 223, in test_a6_rotulos_com_travessia_de_diretorio_sao_recusados
+    self.fail("o rótulo passou da validação e chegou à execução do Nmap")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: o rótulo passou da validação e chegou à execução do Nmap
+
+======================================================================
+FAIL: test_a6_rotulos_com_travessia_de_diretorio_sao_recusados (testes_reteste.RetesteVarredura.test_a6_rotulos_com_travessia_de_diretorio_sao_recusados) (rotulo='a b')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 221, in test_a6_rotulos_com_travessia_de_diretorio_sao_recusados
+    codigo = self.executar_com_rotulo(rotulo)
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 214, in executar_com_rotulo
+    return self.v.main(["escanear", "--alvo", "192.168.56.101", "--rotulo", rotulo,
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        "--escopo", str(self.escopo())])
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<raiz>\entrega3-nmap\varredura.py", line 586, in main
+    return escanear(args)
+  File "<raiz>\entrega3-nmap\varredura.py", line 503, in escanear
+    nmap = localizar_nmap()
+  File "C:\Python313\Lib\unittest\mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\unittest\mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\unittest\mock.py", line 1228, in _execute_mock_call
+    raise effect
+RuntimeError: nmap alcançado
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 223, in test_a6_rotulos_com_travessia_de_diretorio_sao_recusados
+    self.fail("o rótulo passou da validação e chegou à execução do Nmap")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: o rótulo passou da validação e chegou à execução do Nmap
+
+======================================================================
+FAIL: test_a6_rotulos_com_travessia_de_diretorio_sao_recusados (testes_reteste.RetesteVarredura.test_a6_rotulos_com_travessia_de_diretorio_sao_recusados) (rotulo='')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 221, in test_a6_rotulos_com_travessia_de_diretorio_sao_recusados
+    codigo = self.executar_com_rotulo(rotulo)
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 214, in executar_com_rotulo
+    return self.v.main(["escanear", "--alvo", "192.168.56.101", "--rotulo", rotulo,
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        "--escopo", str(self.escopo())])
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<raiz>\entrega3-nmap\varredura.py", line 586, in main
+    return escanear(args)
+  File "<raiz>\entrega3-nmap\varredura.py", line 503, in escanear
+    nmap = localizar_nmap()
+  File "C:\Python313\Lib\unittest\mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\unittest\mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\unittest\mock.py", line 1228, in _execute_mock_call
+    raise effect
+RuntimeError: nmap alcançado
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 223, in test_a6_rotulos_com_travessia_de_diretorio_sao_recusados
+    self.fail("o rótulo passou da validação e chegou à execução do Nmap")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: o rótulo passou da validação e chegou à execução do Nmap
+
+======================================================================
+FAIL: test_a6_rotulos_com_travessia_de_diretorio_sao_recusados (testes_reteste.RetesteVarredura.test_a6_rotulos_com_travessia_de_diretorio_sao_recusados) (rotulo='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 221, in test_a6_rotulos_com_travessia_de_diretorio_sao_recusados
+    codigo = self.executar_com_rotulo(rotulo)
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 214, in executar_com_rotulo
+    return self.v.main(["escanear", "--alvo", "192.168.56.101", "--rotulo", rotulo,
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        "--escopo", str(self.escopo())])
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<raiz>\entrega3-nmap\varredura.py", line 586, in main
+    return escanear(args)
+  File "<raiz>\entrega3-nmap\varredura.py", line 503, in escanear
+    nmap = localizar_nmap()
+  File "C:\Python313\Lib\unittest\mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\unittest\mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\unittest\mock.py", line 1228, in _execute_mock_call
+    raise effect
+RuntimeError: nmap alcançado
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 223, in test_a6_rotulos_com_travessia_de_diretorio_sao_recusados
+    self.fail("o rótulo passou da validação e chegou à execução do Nmap")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: o rótulo passou da validação e chegou à execução do Nmap
+
+======================================================================
+FAIL: test_a7_xml_com_declaracao_de_entidade_e_rejeitado (testes_reteste.RetesteVarredura.test_a7_xml_com_declaracao_de_entidade_e_rejeitado)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<raiz>\entrega4-auditoria\testes_reteste.py", line 235, in test_a7_xml_com_declaracao_de_entidade_e_rejeitado
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.593s
+
+FAILED (failures=19)

@@ -1,0 +1,3 @@
+entrega2-hash/entrega2_auth.py:247  credencial literal (risco aceito: Senhas fictícias usadas apenas na demonstração, sem valor para nenhum sistema.)
+entrega2-hash/entrega2_auth.py:290  credencial literal (risco aceito: Senhas fictícias usadas apenas na demonstração, sem valor para nenhum sistema.)
+entrega2-hash/entrega2_auth.py:291  credencial literal (risco aceito: Senhas fictícias usadas apenas na demonstração, sem valor para nenhum sistema.)

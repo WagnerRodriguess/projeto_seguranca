@@ -1,0 +1,20 @@
+[
+  {
+    "ferramenta": "bandit",
+    "id": "B404",
+    "arquivo": "entrega3-nmap/varredura.py",
+    "motivo": "Uso legítimo do módulo subprocess: a ferramenta precisa executar o Nmap."
+  },
+  {
+    "ferramenta": "bandit",
+    "id": "B603",
+    "arquivo": "entrega3-nmap/varredura.py",
+    "motivo": "Chamadas sem shell e com argumentos em lista; o alvo é validado contra o escopo e o rótulo é restrito por expressão regular."
+  },
+  {
+    "ferramenta": "segredos",
+    "id": "credencial literal",
+    "arquivo": "entrega2-hash/entrega2_auth.py",
+    "motivo": "Senhas fictícias usadas apenas na demonstração, sem valor para nenhum sistema."
+  }
+]

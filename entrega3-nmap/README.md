@@ -13,13 +13,14 @@ A equipe precisa avaliar **quais serviços de um ambiente de homologação estã
 | Scanner | Máquina hospedeira (ou segunda VM) com Nmap 7.9x e Python 3.10+ |
 | Rede do laboratório | `192.168.56.0/24` (padrão do host-only), configurável em `escopo.json` |
 | Serviços do alvo ("antes") | SSH (22/tcp), FTP (21/tcp), HTTP (80/tcp), MariaDB (3306/tcp), Samba (139/tcp, 445/tcp, 137-138/udp) |
-| Bibliotecas | Somente biblioteca padrão do Python (`argparse`, `ipaddress`, `xml.etree`, `subprocess`); sem dependências extras |
+| Bibliotecas | Biblioteca padrão do Python (`argparse`, `ipaddress`, `subprocess`) e `defusedxml` para a leitura segura dos XML do Nmap |
 
 ## 3. Autorização e escopo
 Toda execução exige o arquivo `escopo.json`, que registra os responsáveis, a data e a janela da autorização e as redes permitidas. O script:
 - **não executa** se a data ou os responsáveis não estiverem registrados;
 - **recusa** alvos fora das redes autorizadas, nomes de host, redes com bits de host e alvos com mais de 256 endereços;
-- **recusa** qualquer rede que não seja privada ou de loopback, mesmo que esteja listada no arquivo.
+- **recusa** qualquer rede que não seja privada ou de loopback, mesmo que esteja listada no arquivo;
+- **recusa** rótulos de evidência com caracteres fora de letras, números, `_` e `-`, o que impede a gravação fora da pasta de evidências.
 
 Todos os testes ocorrem em máquinas virtuais próprias. Nenhum alvo público, da universidade ou de terceiros é varrido. A invasão de dispositivo informático é tipificada pela Lei nº 12.737/2012 (art. 154-A do Código Penal), o que reforça a necessidade de autorização expressa.
 
